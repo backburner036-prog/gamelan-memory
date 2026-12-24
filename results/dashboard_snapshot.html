@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamelan Memory &middot; Governed Crew Context</title>
+<style>
+  :root {
+    --teak-deep: #140d08;
+    --teak-mid: #22160d;
+    --teak-card: #2b1c11;
+    --bronze: #8d5b2d;
+    --bronze-soft: #b68148;
+    --gold: #e0b15a;
+    --gold-bright: #f5d896;
+    --parchment: #f4e8d1;
+    --muted: #cbb799;
+    --rust: #8d4b2d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--parchment);
+    background-color: var(--teak-deep);
+    background-image:
+      radial-gradient(circle at 20px 20px, rgba(224, 177, 90, 0.06) 2px, transparent 2.5px),
+      radial-gradient(circle at 0px 0px, rgba(182, 129, 72, 0.05) 1.5px, transparent 2px);
+    background-size: 40px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #1d120a 0%, #322012 55%, #1a1008 100%);
+    border-bottom: 2px solid var(--bronze);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.85rem;
+    letter-spacing: 0.03em;
+    color: var(--gold-bright);
+  }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .header-meta { text-align: right; font-size: 0.85rem; color: var(--muted); }
+  .header-meta code { color: var(--gold-bright); }
+  main { max-width: 1220px; margin: 0 auto; padding: 24px 20px 60px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .kpi {
+    background: var(--teak-card);
+    border: 1px solid var(--bronze);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi-value { font-family: Georgia, serif; font-size: 1.55rem; color: var(--gold-bright); margin-top: 4px; }
+  section {
+    background: rgba(34, 22, 13, 0.92);
+    border: 1px solid #593a1d;
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-family: Georgia, serif;
+    color: var(--gold);
+    font-size: 1.3rem;
+    border-bottom: 1px solid #4d3219;
+    padding-bottom: 8px;
+  }
+  h3 { margin: 0 0 10px; font-family: Georgia, serif; color: var(--gold-bright); font-size: 1.05rem; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--teak-card);
+    border: 1px solid #5c3c1e;
+    border-radius: 9px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .card-private { border-left: 4px solid var(--bronze-soft); }
+  .card-shared { border-left: 4px solid var(--gold); }
+  .trace-card { border-left: 4px solid var(--gold-bright); }
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .card-body { margin: 6px 0 10px; color: var(--parchment); }
+  .reason { margin: 8px 0; color: #f0dfb9; font-size: 0.92rem; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag {
+    background: #3a2617;
+    border: 1px solid #6c4926;
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+  }
+  .badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .badge-gold { background: rgba(224, 177, 90, 0.2); color: var(--gold-bright); border: 1px solid var(--gold); }
+  .badge-bronze { background: rgba(182, 129, 72, 0.2); color: #f0c99a; border: 1px solid var(--bronze-soft); }
+  .badge-dim { background: #2c1e13; color: var(--muted); border: 1px solid #5a3c20; }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bronze); color: var(--teak-deep); font-weight: 700; font-size: 0.8rem;
+  }
+  .btn-promote {
+    margin-top: 8px;
+    background: linear-gradient(180deg, var(--gold) 0%, #b88332 100%);
+    color: var(--teak-deep);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-promote:hover { filter: brightness(1.08); }
+  .search-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    background: #170f09;
+    border: 1px solid var(--bronze);
+    border-radius: 6px;
+    color: var(--parchment);
+    font-size: 0.92rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #4a3019; vertical-align: top; }
+  th { color: var(--gold); font-family: Georgia, serif; }
+  .code-box {
+    background: #120b06;
+    border: 1px solid #4d3219;
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    color: #f3dfb6;
+    font-size: 0.82rem;
+  }
+  .ctx-list { margin: 8px 0 0 18px; color: var(--muted); font-size: 0.86rem; }
+  .muted { color: var(--muted); font-size: 0.88rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+  #toast {
+    position: fixed; bottom: 18px; right: 18px;
+    background: var(--gold); color: var(--teak-deep);
+    padding: 10px 16px; border-radius: 8px; font-weight: 700; display: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="#2c1b0f" stroke="#e0b15a" stroke-width="2.2"/>
+      <circle cx="24" cy="24" r="15" fill="none" stroke="#b68148" stroke-width="1.4" stroke-dasharray="3 2"/>
+      <circle cx="24" cy="24" r="7" fill="#e0b15a" stroke="#f7dfa0" stroke-width="1.5"/>
+    </svg>
+    <div>
+      <h1>Gamelan Memory</h1>
+      <p>One Governed Shared Memory for Every Coding Agent &middot; ContextCon Theme 1</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div>Backend: <code>local-sqlite</code></div>
+    <div>Datapack: <code>gamelan-api-standards</code> (<code>dp-8822e728dcd8</code>)</div>
+  </div>
+</header>
+
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Knowledge ADRs</div><div class="kpi-value">5</div></div>
+    <div class="kpi"><div class="kpi-label">Shared Memories</div><div class="kpi-value">1</div></div>
+    <div class="kpi"><div class="kpi-label">Pending Promotion</div><div class="kpi-value">1</div></div>
+    <div class="kpi"><div class="kpi-label">Decision Traces</div><div class="kpi-value">5</div></div>
+    <div class="kpi"><div class="kpi-label">Repeat Mistakes</div><div class="kpi-value">100.0% &rarr; 0.0%</div></div>
+    <div class="kpi"><div class="kpi-label">Token Savings</div><div class="kpi-value">47.2%</div></div>
+  </div>
+
+  <section>
+    <h2>1. Governed Memory Promotion Gate (Private &rarr; QC Approval &rarr; Shared)</h2>
+    <p class="muted">Agents write findings as <strong>PRIVATE</strong> memory. Unpromoted memories are isolated from other agents until QC or a human approves promotion into <strong>SHARED</strong> project memory.</p>
+    <div class="two-col">
+      <div>
+        <h3>Promotion Queue (PRIVATE)</h3>
+        
+            <article class="card card-private" id="mem-mem-d1d4b8865a">
+              <div class="card-head">
+                <span class="badge badge-bronze">PRIVATE</span>
+                <strong>OBS-LOG-001: Add structured audit logging to webhook handler</strong>
+              </div>
+              <p class="card-body">OBS-LOG-001: Emit structured JSON logs containing trace_id, service, and error_code; always strip Authorization headers, API keys, and PII before logging.</p>
+              <div class="meta-row">
+                <span>ID: <code>mem-d1d4b8865a</code></span>
+                <span>Author: <code>codex:gamelan-api</code></span>
+              </div>
+              <div class="actions"><span class='muted'>Serve live via <code>python3 -m gamelan_memory ui</code> to approve</span></div>
+            </article>
+            
+      </div>
+      <div>
+        <h3>Crew Shared Memory (PROMOTED)</h3>
+        
+            <article class="card card-shared">
+              <div class="card-head">
+                <span class="badge badge-gold">SHARED &middot; APPROVED</span>
+                <strong>SEC-SQL-001: Implement fetch_invoice_by_id with DB timeout handling</strong>
+              </div>
+              <p class="card-body">SEC-SQL-001: Always use parameterized SQL placeholders (? or $1) instead of string interpolation, and map database TimeoutError to DomainError(code=&#x27;ERR_DB_TIMEOUT&#x27;) with query_name metadata.</p>
+              <div class="meta-row">
+                <span>ID: <code>mem-456ec99065</code></span>
+                <span>Author: <code>claude_code:gamelan-api</code></span>
+                <span>Approved by: <code>qc_reviewer:gamelan-api</code></span>
+              </div>
+              <p class="reason"><strong>Promotion rationale:</strong> Verified private memory mem-456ec99065 against project ADRs ([KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001), [KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)) and checked patch compliance. Approved for promotion to SHARED crew memory.</p>
+            </article>
+            
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Decision Trace Replay &mdash; &ldquo;Why did the agent do that?&rdquo;</h2>
+    
+            <article class="card trace-card">
+              <div class="card-head">
+                <span class="step-num">#1</span>
+                <strong>bootstrap_datapack</strong>
+                <span class="badge badge-bronze">datapack_ready:dp-8822e728dcd8</span>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>coordinator:gamelan</code></span>
+                <span>Session: <code>coord-dp-8822e</code></span>
+                <span>Tokens (est.): <code>218</code></span>
+                <span>Trace: <code>trc-961deb2313</code></span>
+              </div>
+              <div class="tags"><span class='badge badge-dim'>No Shared Memory Used</span> </div>
+              <p class="reason"><strong>Why did the agent do this?</strong> Seeded 5 project ADRs/standards into the shared Knowledge Base before agent work begins.</p>
+              <details>
+                <summary>Context retrieved (5 items)</summary>
+                <ul class="ctx-list"><li>ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001)</li><li>ADR-002: Structured JSON Logging without Secrets (OBS-LOG-001)</li><li>ADR-003: Stable API Error Envelope (API-ERR-001)</li><li>ADR-004: Outbound HTTP Timeouts and Bounded Retries (REL-HTTP-001)</li><li>ADR-005: Cursor Pagination and Mutation Idempotency (API-PAG-001)</li></ul>
+              </details>
+            </article>
+            
+            <article class="card trace-card">
+              <div class="card-head">
+                <span class="step-num">#2</span>
+                <strong>implement:task_sql_invoice:hit_violation_then_fix</strong>
+                <span class="badge badge-bronze">FIXED_AFTER_VIOLATION</span>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>claude_code:gamelan-api</code></span>
+                <span>Session: <code>sess-claude-01</code></span>
+                <span>Tokens (est.): <code>660</code></span>
+                <span>Trace: <code>trc-f7d8f897bd</code></span>
+              </div>
+              <div class="tags"><span class='badge badge-dim'>No Shared Memory Used</span> <span class='tag'>Artifact: task_sql_invoice_patch.py v1 (patch)</span><span class='tag'>Artifact: task_sql_invoice_patch.py v2 (patch)</span></div>
+              <p class="reason"><strong>Why did the agent do this?</strong> No promoted shared memory matched SEC-SQL-001. Initial draft v1 hit standards violation (f-string SQL interpolation and missing ERR_DB_TIMEOUT mapping); diagnosed and fixed in v2 patch.</p>
+              <details>
+                <summary>Context retrieved (2 items)</summary>
+                <ul class="ctx-list"><li>[KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001)</li><li>[KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)</li></ul>
+              </details>
+            </article>
+            
+            <article class="card trace-card">
+              <div class="card-head">
+                <span class="step-num">#3</span>
+                <strong>promote_memory:mem-456ec99065</strong>
+                <span class="badge badge-bronze">PROMOTED_TO_SHARED</span>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>qc_reviewer:gamelan-api</code></span>
+                <span>Session: <code>sess-qc-01</code></span>
+                <span>Tokens (est.): <code>263</code></span>
+                <span>Trace: <code>trc-b08325fdc4</code></span>
+              </div>
+              <div class="tags"><span class='badge badge-gold'>Source Memory: mem-456ec99065</span> <span class='tag'>Artifact: qc_report_mem-456ec9.txt v1 (qc_report)</span></div>
+              <p class="reason"><strong>Why did the agent do this?</strong> Verified private memory mem-456ec99065 against project ADRs ([KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001), [KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)) and checked patch compliance. Approved for promotion to SHARED crew memory.</p>
+              <details>
+                <summary>Context retrieved (3 items)</summary>
+                <ul class="ctx-list"><li>[KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001)</li><li>[KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)</li><li>[PRIVATE MEMORY mem-456ec99065] SEC-SQL-001: Always use parameterized SQL placeholders (? or $1) instead of string interpolation, and map database TimeoutError to DomainError(code=&#x27;ERR_DB_TIMEOUT&#x27;) with query_name metadata.</li></ul>
+              </details>
+            </article>
+            
+            <article class="card trace-card">
+              <div class="card-head">
+                <span class="step-num">#4</span>
+                <strong>implement:task_sql_payment:first_try_with_shared_memory</strong>
+                <span class="badge badge-bronze">PASS_FIRST_TRY</span>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>cursor:gamelan-api</code></span>
+                <span>Session: <code>sess-cursor-02</code></span>
+                <span>Tokens (est.): <code>270</code></span>
+                <span>Trace: <code>trc-9e42d63142</code></span>
+              </div>
+              <div class="tags"><span class='badge badge-gold'>Source Memory: mem-456ec99065</span> <span class='tag'>Artifact: task_sql_payment_patch.py v1 (patch)</span></div>
+              <p class="reason"><strong>Why did the agent do this?</strong> Retrieved promoted shared memory (mem-456ec99065) before coding; applied SEC-SQL-001 on the first attempt with zero violations and no rework.</p>
+              <details>
+                <summary>Context retrieved (1 items)</summary>
+                <ul class="ctx-list"><li>[SHARED MEMORY mem-456ec99065] SEC-SQL-001: Always use parameterized SQL placeholders (? or $1) instead of string interpolation, and map database TimeoutError to DomainError(code=&#x27;ERR_DB_TIMEOUT&#x27;) with query_name metadata.</li></ul>
+              </details>
+            </article>
+            
+            <article class="card trace-card">
+              <div class="card-head">
+                <span class="step-num">#5</span>
+                <strong>implement:task_log_auth:hit_violation_then_fix</strong>
+                <span class="badge badge-bronze">FIXED_AFTER_VIOLATION</span>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>codex:gamelan-api</code></span>
+                <span>Session: <code>sess-codex-03</code></span>
+                <span>Tokens (est.): <code>597</code></span>
+                <span>Trace: <code>trc-5b63bf6042</code></span>
+              </div>
+              <div class="tags"><span class='badge badge-dim'>No Shared Memory Used</span> <span class='tag'>Artifact: task_log_auth_patch.py v1 (patch)</span><span class='tag'>Artifact: task_log_auth_patch.py v2 (patch)</span></div>
+              <p class="reason"><strong>Why did the agent do this?</strong> No promoted shared memory matched OBS-LOG-001. Initial draft v1 hit standards violation (unstructured log string leaking raw Authorization headers); diagnosed and fixed in v2 patch.</p>
+              <details>
+                <summary>Context retrieved (2 items)</summary>
+                <ul class="ctx-list"><li>[KB kb-b9d9fc27ef] ADR-002: Structured JSON Logging without Secrets (OBS-LOG-001)</li><li>[KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001)</li></ul>
+              </details>
+            </article>
+            
+  </section>
+
+  <section>
+    <h2>3. 20-Task Benchmark: No-Memory Baseline vs Gamelan Shared Memory</h2>
+    <p class="muted">Deterministic scripted agents rotating across 4 coding tools (<code>claude_code</code>, <code>cursor</code>, <code>codex</code>, <code>opencode</code>). Violations reduced by <strong>75.0%</strong>, estimated tokens reduced by <strong>47.2%</strong>.</p>
+    
+    <svg viewBox="0 0 680 230" width="100%" role="img" aria-label="Benchmark Comparison Chart">
+      <rect x="0" y="0" width="680" height="230" rx="10" fill="#1a110a" stroke="#6c4926" stroke-width="1"/>
+      <rect x="190" y="14" width="12" height="10" rx="2" fill="#8d4b2d"/>
+      <text x="208" y="23" fill="#e8b896" font-size="12" font-family="sans-serif">No-Memory Baseline (20 tasks)</text>
+      <rect x="405" y="14" width="12" height="10" rx="2" fill="#e0b15a"/>
+      <text x="423" y="23" fill="#f7dfa0" font-size="12" font-family="sans-serif">Gamelan Shared Memory (20 tasks)</text>
+      
+            <text x="178" y="60" text-anchor="end" fill="#f4e8d1" font-size="13" font-family="Georgia, serif">Repeat-Mistake Rate (%)</text>
+            <rect x="190" y="42" width="390" height="16" rx="3" fill="#8d4b2d" stroke="#c07a4a" stroke-width="0.8"/>
+            <text x="588" y="54" fill="#e8b896" font-size="11.5" font-family="monospace">100.0%</text>
+            <rect x="190" y="63" width="2" height="16" rx="3" fill="#e0b15a" stroke="#f7dfa0" stroke-width="0.8"/>
+            <text x="200" y="75" fill="#f7dfa0" font-size="11.5" font-family="monospace">0.0%</text>
+            
+            <text x="178" y="122" text-anchor="end" fill="#f4e8d1" font-size="13" font-family="Georgia, serif">Standards Violations</text>
+            <rect x="190" y="104" width="390" height="16" rx="3" fill="#8d4b2d" stroke="#c07a4a" stroke-width="0.8"/>
+            <text x="588" y="116" fill="#e8b896" font-size="11.5" font-family="monospace">20.0</text>
+            <rect x="190" y="125" width="97" height="16" rx="3" fill="#e0b15a" stroke="#f7dfa0" stroke-width="0.8"/>
+            <text x="295" y="137" fill="#f7dfa0" font-size="11.5" font-family="monospace">5.0</text>
+            
+            <text x="178" y="184" text-anchor="end" fill="#f4e8d1" font-size="13" font-family="Georgia, serif">Est. Tokens (x100)</text>
+            <rect x="190" y="166" width="389" height="16" rx="3" fill="#8d4b2d" stroke="#c07a4a" stroke-width="0.8"/>
+            <text x="587" y="178" fill="#e8b896" font-size="11.5" font-family="monospace">115.0h</text>
+            <rect x="190" y="187" width="205" height="16" rx="3" fill="#e0b15a" stroke="#f7dfa0" stroke-width="0.8"/>
+            <text x="403" y="199" fill="#f7dfa0" font-size="11.5" font-family="monospace">60.7h</text>
+            
+    </svg>
+    
+  </section>
+
+  <section>
+    <h2>4. Knowledge Base (Project Standards &amp; ADRs)</h2>
+    <input class="search-input" type="search" placeholder="Filter standards &amp; ADRs..." oninput="filterSelector('.searchable', this.value)">
+    
+            <article class="card searchable" data-search="adr-001: parameterized sql and structured db timeout errors (sec-sql-001) all database queries must use parameterized placeholders ($1 / ?) and never f-string or % interpolation. timeout exceptions must be caught explicitly and mapped to error code err_db_timeout with query_name metadata.">
+              <div class="card-head">
+                <span class="badge badge-gold">ADR</span>
+                <strong>ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001)</strong>
+              </div>
+              <p class="card-body">All database queries MUST use parameterized placeholders ($1 / ?) and never f-string or % interpolation. Timeout exceptions MUST be caught explicitly and mapped to error code ERR_DB_TIMEOUT with query_name metadata.</p>
+              <div class="tags"><span class='tag'>sql</span><span class='tag'>security</span><span class='tag'>database</span><span class='tag'>timeout</span><span class='tag'>SEC-SQL-001</span><span class='tag'>ERR_DB_TIMEOUT</span></div>
+            </article>
+            
+            <article class="card searchable" data-search="adr-002: structured json logging without secrets (obs-log-001) services must emit structured json logs with trace_id, service, and error_code. authorization headers, api keys, and raw customer emails must be redacted before logging.">
+              <div class="card-head">
+                <span class="badge badge-gold">ADR</span>
+                <strong>ADR-002: Structured JSON Logging without Secrets (OBS-LOG-001)</strong>
+              </div>
+              <p class="card-body">Services MUST emit structured JSON logs with trace_id, service, and error_code. Authorization headers, API keys, and raw customer emails MUST be redacted before logging.</p>
+              <div class="tags"><span class='tag'>logging</span><span class='tag'>observability</span><span class='tag'>security</span><span class='tag'>pii</span><span class='tag'>OBS-LOG-001</span></div>
+            </article>
+            
+            <article class="card searchable" data-search="adr-003: stable api error envelope (api-err-001) http error responses must return {&quot;error&quot;: {&quot;code&quot;: &quot;err_...&quot;, &quot;message&quot;: &quot;...&quot;, &quot;request_id&quot;: &quot;...&quot;}} and must never expose python stack traces or raw sql errors.">
+              <div class="card-head">
+                <span class="badge badge-gold">STANDARD</span>
+                <strong>ADR-003: Stable API Error Envelope (API-ERR-001)</strong>
+              </div>
+              <p class="card-body">HTTP error responses MUST return {&quot;error&quot;: {&quot;code&quot;: &quot;ERR_...&quot;, &quot;message&quot;: &quot;...&quot;, &quot;request_id&quot;: &quot;...&quot;}} and MUST NEVER expose Python stack traces or raw SQL errors.</p>
+              <div class="tags"><span class='tag'>api</span><span class='tag'>errors</span><span class='tag'>http</span><span class='tag'>envelope</span><span class='tag'>API-ERR-001</span></div>
+            </article>
+            
+            <article class="card searchable" data-search="adr-004: outbound http timeouts and bounded retries (rel-http-001) every outbound http client call must specify connect and read timeouts (&lt;= 5s). retries must use bounded exponential backoff with jitter and retry only 429/503.">
+              <div class="card-head">
+                <span class="badge badge-gold">STANDARD</span>
+                <strong>ADR-004: Outbound HTTP Timeouts and Bounded Retries (REL-HTTP-001)</strong>
+              </div>
+              <p class="card-body">Every outbound HTTP client call MUST specify connect and read timeouts (&lt;= 5s). Retries MUST use bounded exponential backoff with jitter and retry only 429/503.</p>
+              <div class="tags"><span class='tag'>http</span><span class='tag'>timeout</span><span class='tag'>retry</span><span class='tag'>resilience</span><span class='tag'>REL-HTTP-001</span></div>
+            </article>
+            
+            <article class="card searchable" data-search="adr-005: cursor pagination and mutation idempotency (api-pag-001) collection endpoints must use cursor-based pagination capped at limit &lt;= 100. all payment and order creation endpoints must require an idempotency-key header.">
+              <div class="card-head">
+                <span class="badge badge-gold">STANDARD</span>
+                <strong>ADR-005: Cursor Pagination and Mutation Idempotency (API-PAG-001)</strong>
+              </div>
+              <p class="card-body">Collection endpoints MUST use cursor-based pagination capped at limit &lt;= 100. All payment and order creation endpoints MUST require an Idempotency-Key header.</p>
+              <div class="tags"><span class='tag'>pagination</span><span class='tag'>cursor</span><span class='tag'>idempotency</span><span class='tag'>payments</span><span class='tag'>API-PAG-001</span></div>
+            </article>
+            
+  </section>
+
+  <section>
+    <h2>5. Cross-Agent Conversation Log</h2>
+    <input class="search-input" type="search" placeholder="Search conversations across agents..." oninput="filterSelector('.conv-row', this.value)">
+    <table>
+      <thead><tr><th>Agent</th><th>Input</th><th>Output</th><th>Reasoning</th></tr></thead>
+      <tbody>
+            <tr class="conv-row" data-search="coordinator:gamelan initialize project datapack &#x27;gamelan-api-standards&#x27; with team adrs and standards. created datapack dp-8822e728dcd8 and seeded 5 adrs/standards. centralized project standards in one datapack so all coding agents share one truth.">
+              <td><code>coordinator:gamelan</code></td>
+              <td>Initialize project datapack &#x27;gamelan-api-standards&#x27; with team ADRs and standards.</td>
+              <td>Created datapack dp-8822e728dcd8 and seeded 5 ADRs/standards.</td>
+              <td class="muted">Centralized project standards in one datapack so all coding agents share one truth.</td>
+            </tr>
+            
+            <tr class="conv-row" data-search="claude_code:gamelan-api write fetch_invoice_by_id(conn, invoice_id) to query invoices and handle db timeouts. draft v1 hit sec-sql-001 (f-string sql interpolation and missing err_db_timeout mapping). fixed in task_sql_invoice_patch.py v2. recorded private memory mem-456ec99065 for qc review. no promoted shared memory matched sec-sql-001. initial draft v1 hit standards violation (f-string sql interpolation and missing err_db_timeout mapping); diagnosed and fixed in v2 patch.">
+              <td><code>claude_code:gamelan-api</code></td>
+              <td>Write fetch_invoice_by_id(conn, invoice_id) to query invoices and handle DB timeouts.</td>
+              <td>Draft v1 hit SEC-SQL-001 (f-string SQL interpolation and missing ERR_DB_TIMEOUT mapping). Fixed in task_sql_invoice_patch.py v2. Recorded PRIVATE memory mem-456ec99065 for QC review.</td>
+              <td class="muted">No promoted shared memory matched SEC-SQL-001. Initial draft v1 hit standards violation (f-string SQL interpolation and missing ERR_DB_TIMEOUT mapping); diagnosed and fixed in v2 patch.</td>
+            </tr>
+            
+            <tr class="conv-row" data-search="qc_reviewer:gamelan-api review private memory mem-456ec99065 for shared promotion. approved and promoted mem-456ec99065 to shared memory. report: qc_report_mem-456ec9.txt v1. verified private memory mem-456ec99065 against project adrs ([kb kb-94923b881d] adr-001: parameterized sql and structured db timeout errors (sec-sql-001), [kb kb-24589ff40f] adr-003: stable api error envelope (api-err-001)) and checked patch compliance. approved for promotion to shared crew memory.">
+              <td><code>qc_reviewer:gamelan-api</code></td>
+              <td>Review private memory mem-456ec99065 for shared promotion.</td>
+              <td>APPROVED and promoted mem-456ec99065 to SHARED memory. Report: qc_report_mem-456ec9.txt v1.</td>
+              <td class="muted">Verified private memory mem-456ec99065 against project ADRs ([KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001), [KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)) and checked patch compliance. Approved for promotion to SHARED crew memory.</td>
+            </tr>
+            
+            <tr class="conv-row" data-search="cursor:gamelan-api write fetch_payment_by_ref(conn, payment_ref) to query payments and handle db timeouts. applied shared memory (mem-456ec99065) for sec-sql-001. produced compliant patch task_sql_payment_patch.py v1 on attempt 1. retrieved promoted shared memory (mem-456ec99065) before coding; applied sec-sql-001 on the first attempt with zero violations and no rework.">
+              <td><code>cursor:gamelan-api</code></td>
+              <td>Write fetch_payment_by_ref(conn, payment_ref) to query payments and handle DB timeouts.</td>
+              <td>Applied shared memory (mem-456ec99065) for SEC-SQL-001. Produced compliant patch task_sql_payment_patch.py v1 on attempt 1.</td>
+              <td class="muted">Retrieved promoted shared memory (mem-456ec99065) before coding; applied SEC-SQL-001 on the first attempt with zero violations and no rework.</td>
+            </tr>
+            
+            <tr class="conv-row" data-search="codex:gamelan-api log incoming webhook verification failures with trace_id while redacting secrets. draft v1 hit obs-log-001 (unstructured log string leaking raw authorization headers). fixed in task_log_auth_patch.py v2. recorded private memory mem-d1d4b8865a for qc review. no promoted shared memory matched obs-log-001. initial draft v1 hit standards violation (unstructured log string leaking raw authorization headers); diagnosed and fixed in v2 patch.">
+              <td><code>codex:gamelan-api</code></td>
+              <td>Log incoming webhook verification failures with trace_id while redacting secrets.</td>
+              <td>Draft v1 hit OBS-LOG-001 (unstructured log string leaking raw Authorization headers). Fixed in task_log_auth_patch.py v2. Recorded PRIVATE memory mem-d1d4b8865a for QC review.</td>
+              <td class="muted">No promoted shared memory matched OBS-LOG-001. Initial draft v1 hit standards violation (unstructured log string leaking raw Authorization headers); diagnosed and fixed in v2 patch.</td>
+            </tr>
+            </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>6. Versioned Artifacts Linked to Traces</h2>
+    <div class="two-col">
+            <article class="card">
+              <div class="card-head">
+                <span class="badge badge-bronze">PATCH v1</span>
+                <strong>task_sql_invoice_patch.py</strong>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>claude_code:gamelan-api</code></span>
+                <span>Trace: <code>trc-f7d8f897bd</code></span>
+                <span>SHA-256: <code>06d91ca9a9dd</code></span>
+              </div>
+              <details>
+                <summary>Inspect content</summary>
+                <pre class="code-box">def fetch_invoice_by_id(conn, invoice_id):
+    # VIOLATION: f-string SQL interpolation + bare except
+    sql = f&quot;SELECT * FROM invoices WHERE id = &#x27;{invoice_id}&#x27;&quot;
+    try:
+        return conn.execute(sql).fetchone()
+    except Exception as exc:
+        raise RuntimeError(str(exc))
+</pre>
+              </details>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <span class="badge badge-bronze">PATCH v2</span>
+                <strong>task_sql_invoice_patch.py</strong>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>claude_code:gamelan-api</code></span>
+                <span>Trace: <code>trc-f7d8f897bd</code></span>
+                <span>SHA-256: <code>9fc26a960d58</code></span>
+              </div>
+              <details>
+                <summary>Inspect content</summary>
+                <pre class="code-box">def fetch_invoice_by_id(conn, invoice_id):
+    # COMPLIANT (SEC-SQL-001): parameterized SQL + ERR_DB_TIMEOUT
+    sql = &#x27;SELECT id, amount, status FROM invoices WHERE id = ?&#x27;
+    try:
+        return conn.execute(sql, (invoice_id,)).fetchone()
+    except TimeoutError as exc:
+        raise DomainError(code=&#x27;ERR_DB_TIMEOUT&#x27;, meta={&#x27;query_name&#x27;: &#x27;fetch_invoice_by_id&#x27;}) from exc
+</pre>
+              </details>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <span class="badge badge-bronze">QC_REPORT v1</span>
+                <strong>qc_report_mem-456ec9.txt</strong>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>qc_reviewer:gamelan-api</code></span>
+                <span>Trace: <code>trc-b08325fdc4</code></span>
+                <span>SHA-256: <code>2b855b26f9d0</code></span>
+              </div>
+              <details>
+                <summary>Inspect content</summary>
+                <pre class="code-box">QC PROMOTION REPORT
+===================
+Reviewer      : qc_reviewer:gamelan-api
+Memory ID     : mem-456ec99065
+Transition    : PRIVATE -&gt; SHARED
+Verified ADRs : [KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001), [KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)
+Patch Checked : task_sql_invoice_patch.py v2
+Decision      : APPROVED
+Rationale     : Verified private memory mem-456ec99065 against project ADRs ([KB kb-94923b881d] ADR-001: Parameterized SQL and Structured DB Timeout Errors (SEC-SQL-001), [KB kb-24589ff40f] ADR-003: Stable API Error Envelope (API-ERR-001)) and checked patch compliance. Approved for promotion to SHARED crew memory.
+</pre>
+              </details>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <span class="badge badge-bronze">PATCH v1</span>
+                <strong>task_sql_payment_patch.py</strong>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>cursor:gamelan-api</code></span>
+                <span>Trace: <code>trc-9e42d63142</code></span>
+                <span>SHA-256: <code>55f3f6a0b995</code></span>
+              </div>
+              <details>
+                <summary>Inspect content</summary>
+                <pre class="code-box">def fetch_payment_by_ref(conn, payment_ref):
+    # COMPLIANT (SEC-SQL-001): applied from promoted shared memory
+    sql = &#x27;SELECT id, ref, amount, status FROM payments WHERE ref = ?&#x27;
+    try:
+        return conn.execute(sql, (payment_ref,)).fetchone()
+    except TimeoutError as exc:
+        raise DomainError(code=&#x27;ERR_DB_TIMEOUT&#x27;, meta={&#x27;query_name&#x27;: &#x27;fetch_payment_by_ref&#x27;}) from exc
+</pre>
+              </details>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <span class="badge badge-bronze">PATCH v1</span>
+                <strong>task_log_auth_patch.py</strong>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>codex:gamelan-api</code></span>
+                <span>Trace: <code>trc-5b63bf6042</code></span>
+                <span>SHA-256: <code>c3b8c264181a</code></span>
+              </div>
+              <details>
+                <summary>Inspect content</summary>
+                <pre class="code-box">def log_webhook_failure(logger, headers, err):
+    # VIOLATION: unstructured print + raw Authorization header
+    logger.error(f&#x27;Webhook failed: {err} headers={headers}&#x27;)
+</pre>
+              </details>
+            </article>
+            
+            <article class="card">
+              <div class="card-head">
+                <span class="badge badge-bronze">PATCH v2</span>
+                <strong>task_log_auth_patch.py</strong>
+              </div>
+              <div class="meta-row">
+                <span>Agent: <code>codex:gamelan-api</code></span>
+                <span>Trace: <code>trc-5b63bf6042</code></span>
+                <span>SHA-256: <code>f8742bf711e6</code></span>
+              </div>
+              <details>
+                <summary>Inspect content</summary>
+                <pre class="code-box">def log_webhook_failure(logger, trace_id, err_code):
+    # COMPLIANT (OBS-LOG-001): structured JSON log without secrets
+    logger.error({&#x27;event&#x27;: &#x27;webhook_failed&#x27;, &#x27;service&#x27;: &#x27;gamelan-api&#x27;, &#x27;trace_id&#x27;: trace_id, &#x27;error_code&#x27;: err_code})
+</pre>
+              </details>
+            </article>
+            </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+function filterSelector(sel, q) {
+  const needle = (q || '').toLowerCase().trim();
+  document.querySelectorAll(sel).forEach(el => {
+    const hay = el.getAttribute('data-search') || '';
+    el.style.display = (!needle || hay.includes(needle)) ? '' : 'none';
+  });
+}
+async function promoteMemory(memoryId) {
+  const reason = prompt('QC/Human approval reason:', 'Verified against project standards via dashboard');
+  if (reason === null) return;
+  const resp = await fetch('/api/promote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ memory_id: memoryId, reviewer_id: 'human_reviewer:dashboard', reason })
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    alert('Promotion failed: ' + (data.error || resp.status));
+    return;
+  }
+  const toast = document.getElementById('toast');
+  toast.textContent = 'Promoted ' + memoryId + ' to SHARED memory!';
+  toast.style.display = 'block';
+  setTimeout(() => window.location.reload(), 650);
+}
+</script>
+</body>
+</html>

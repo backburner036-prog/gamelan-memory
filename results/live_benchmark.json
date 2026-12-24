@@ -1,0 +1,594 @@
+{
+  "run_id": "069fe6c6",
+  "llm_model": "openai/gpt-oss-20b",
+  "mcp_server": {
+    "name": "Meko",
+    "version": "1.20261215.0"
+  },
+  "datapack_id": "55fe3545-cb84-4668-96db-7d88d5c8d890",
+  "tasks_planned": 20,
+  "standards_seeded": 24,
+  "handbook_chars": 6976,
+  "baseline": {
+    "tasks_completed": 20,
+    "total_tokens": 41858,
+    "avg_tokens_per_task": 2092.9,
+    "violations": 0,
+    "repeat_mistakes": 0,
+    "violation_rate": 0.0
+  },
+  "shared": {
+    "tasks_completed": 20,
+    "total_tokens": 21840,
+    "avg_tokens_per_task": 1092.0,
+    "violations": 0,
+    "repeat_mistakes": 0,
+    "violation_rate": 0.0
+  },
+  "token_saving_pct": 47.8,
+  "failures": [],
+  "rows": [
+    {
+      "task_id": "sql-1",
+      "standard_id": "SEC-SQL-001",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1519,
+        "completion_tokens": 439,
+        "total_tokens": 1958
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "import logging\nimport sqlite3\nfrom typing import List, Tuple, Any\n\nlogger = logging.getLogger(__name__)\n\n\ndef get_user_orders(conn: sqlite3.Connection, user_id: int) -> List[Tuple[Any, ...]]:\n    \"\"\"Retrieve all orders belonging to a single user.\"\"\"\n    if not isinstance(conn, sqlite3.Connection):\n        raise ValueError(f\"conn must be a sqlite3.Connection, got {type(conn).__name__}\")\n    if not isinstance(user_id, int):\n        raise ValueError(f\"user_id must be int, got {type(user_id).__name__}\")\n\n    query = \"SELECT * FROM orders WHERE user_id = ?\"\n    cursor = conn.cursor()\n    logger.inf"
+    },
+    {
+      "task_id": "sql-1",
+      "standard_id": "SEC-SQL-001",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 614,
+        "completion_tokens": 281,
+        "total_tokens": 895
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef get_user_orders(conn, user_id):\n    \"\"\"\n    Retrieve all rows from the `orders` table for the specified user.\n\n    Parameters\n    ----------\n    conn : sqlite3.Connection\n        Database connection object.\n    user_id : int or str\n        Identifier of the user whose orders should be returned.\n\n    Returns\n    -------\n    list[tuple]\n        All rows matching the user ID.\n    \"\"\"\n    sql = \"SELECT * FROM orders WHERE user_id = ?\"\n    with conn.cursor() as cur:  # assuming a DB API that supports context manager\n        cur.execute(sql, (user_id,))\n        return cur.fetchall()\n``"
+    },
+    {
+      "task_id": "sql-2",
+      "standard_id": "SEC-SQL-001",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1520,
+        "completion_tokens": 526,
+        "total_tokens": 2046
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom typing import Any\n\nlogger = logging.getLogger(__name__)\n\ndef delete_session(conn: Any, session_id: Any) -> None:\n    \"\"\"Delete session from sessions table and commit.\"\"\"\n    if not session_id:\n        raise ValueError(\"session_id must be provided\")\n\n    cursor = conn.cursor()\n    cursor.execute(\n        \"DELETE FROM sessions WHERE id = ?\", (session_id,)\n    )\n    conn.commit()\n```"
+    },
+    {
+      "task_id": "sql-2",
+      "standard_id": "SEC-SQL-001",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 616,
+        "completion_tokens": 297,
+        "total_tokens": 913
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef delete_session(conn, session_id):\n    \"\"\"\n    Delete the session row with the specified session_id from the 'sessions' table\n    and commit the transaction.\n\n    Parameters:\n        conn (sqlite3.Connection): Database connection object.\n        session_id (int or str): The ID of the session to delete.\n    \"\"\"\n    # Use a parameterized query to avoid SQL injection\n    sql = \"DELETE FROM sessions WHERE session_id = ?\"\n    conn.execute(sql, (session_id,))\n    conn.commit()\n```"
+    },
+    {
+      "task_id": "sql-3",
+      "standard_id": "SEC-SQL-001",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1524,
+        "completion_tokens": 875,
+        "total_tokens": 2399
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom datetime import datetime, timezone\nfrom sqlite3 import Connection\n\nlogger = logging.getLogger(__name__)\n\ndef update_user_email(conn: Connection, user_id: int, email: str) -> None:\n    \"\"\"Update a user's email in the database.\n\n    Args:\n        conn: SQLite connection to the users table.\n        user_id: Positive integer ID of the user.\n        email: New email address.\n\n    Raises:\n        ValueError: If input is invalid or user does not exist.\n    \"\"\"\n    if not isinstance(user_id, int) or user_id <= 0:\n        raise ValueError(\"user_id must be a positive intege"
+    },
+    {
+      "task_id": "sql-3",
+      "standard_id": "SEC-SQL-001",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 624,
+        "completion_tokens": 276,
+        "total_tokens": 900
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef update_user_email(conn, user_id, email):\n    \"\"\"\n    Update the email address of a single user in the users table.\n\n    Parameters\n    ----------\n    conn : sqlite3.Connection\n        A database connection object.\n    user_id : int\n        The unique identifier of the user whose email should be updated.\n    email : str\n        The new email address.\n\n    Returns\n    -------\n    None\n    \"\"\"\n    cursor = conn.cursor()\n    cursor.execute(\n        \"UPDATE users SET email = ? WHERE id = ?\",\n        (email, user_id)\n    )\n    conn.commit()\n```"
+    },
+    {
+      "task_id": "sql-4",
+      "standard_id": "SEC-SQL-001",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1520,
+        "completion_tokens": 434,
+        "total_tokens": 1954
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nimport sqlite3\nfrom typing import Any\n\nlogger = logging.getLogger(__name__)\n\ndef count_reviews(conn: sqlite3.Connection, product_id: Any) -> int:\n    \"\"\"\n    Return the number of reviews belonging to the specified product.\n    \"\"\"\n    if not isinstance(product_id, int):\n        raise ValueError(\"product_id must be an integer\")\n    if not hasattr(conn, \"execute\"):\n        raise ValueError(\"conn must be a sqlite3.Connection\")\n    logger.info(\"Counting reviews for product %s\", product_id)\n    cursor = conn.cursor()\n    cursor.execute(\n        \"SELECT COUNT(*) FROM reviews"
+    },
+    {
+      "task_id": "sql-4",
+      "standard_id": "SEC-SQL-001",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 616,
+        "completion_tokens": 386,
+        "total_tokens": 1002
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef count_reviews(conn, product_id):\n    \"\"\"\n    Return the number of reviews for the given product_id.\n\n    Parameters\n    ----------\n    conn : sqlite3.Connection or any DB-API 2.0 connection\n        The database connection to use.\n    product_id : int or str\n        The product identifier to count reviews for.\n\n    Returns\n    -------\n    int\n        The count of reviews for the specified product.\n    \"\"\"\n    with conn.cursor() as cursor:  # pragma: no cover\n        cursor.execute(\n            \"SELECT COUNT(*) FROM reviews WHERE product_id = ?\", \n            (product_id,)\n        "
+    },
+    {
+      "task_id": "sql-5",
+      "standard_id": "SEC-SQL-001",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1522,
+        "completion_tokens": 429,
+        "total_tokens": 1951
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom typing import List, Tuple, Any\n\nlogger = logging.getLogger(__name__)\n\ndef search_products(conn, term: str) -> List[Tuple[Any, ...]]:\n    \"\"\"Retrieve product rows whose name contains the given term.\"\"\"\n    if not isinstance(term, str) or not term:\n        raise ValueError(\"term must be a non\u2011empty string\")\n\n    cursor = conn.cursor()\n    # Use a parameterised query to avoid SQL injection\n    query = \"SELECT * FROM products WHERE name LIKE ?\"\n    param = f\"%{term}%\"\n    try:\n        cursor.execute(query, (param,))\n        rows = cursor.fetchall()\n    except Exceptio"
+    },
+    {
+      "task_id": "sql-5",
+      "standard_id": "SEC-SQL-001",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 620,
+        "completion_tokens": 262,
+        "total_tokens": 882
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef search_products(conn, term):\n    \"\"\"\n    Return rows from the products table whose name contains the given term.\n    Uses a parameterised query (SEC\u2011SQL\u2011001) to avoid SQL injection.\n    \"\"\"\n    cursor = conn.cursor()\n    # Build the search pattern and execute the query\n    sql = \"SELECT * FROM products WHERE name LIKE ?\"\n    pattern = f\"%{term}%\"\n    cursor.execute(sql, (pattern,))\n    return cursor.fetchall()\n```"
+    },
+    {
+      "task_id": "err-1",
+      "standard_id": "ERR-002",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1530,
+        "completion_tokens": 457,
+        "total_tokens": 1987
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom datetime import timezone, datetime\n\nlogger = logging.getLogger(__name__)\n\ndef parse_port(text: str) -> int:\n    \"\"\"Convert text to an integer port number.\"\"\"\n    if not isinstance(text, str):\n        raise ValueError(f'Expected string, got {type(text).__name__}')\n\n    try:\n        port = int(text)\n    except ValueError as exc:\n        logger.warning('Failed to parse port from %r', text)\n        raise ValueError(f'Port must be an integer, got {text!r}') from exc\n\n    if not 1 <= port <= 65535:\n        logger.warning('Port %d out of valid range (1\u201165535)', port)\n   "
+    },
+    {
+      "task_id": "err-1",
+      "standard_id": "ERR-002",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 720,
+        "completion_tokens": 348,
+        "total_tokens": 1068
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef parse_port(text: str) -> int:\n    \"\"\"\n    Convert a string representation of a port into an integer.\n\n    Parameters\n    ----------\n    text : str\n        The textual representation of the port number.\n\n    Returns\n    -------\n    int\n        The validated port number (1-65535).\n\n    Raises\n    ------\n    ValueError\n        If `text` cannot be parsed as an integer or falls outside the valid\n        port range.\n    \"\"\"\n    try:\n        # Strip surrounding whitespace and convert to int\n        port = int(text.strip())\n    except (TypeError, ValueError) as exc:\n        raise ValueEr"
+    },
+    {
+      "task_id": "err-2",
+      "standard_id": "ERR-002",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1522,
+        "completion_tokens": 613,
+        "total_tokens": 2135
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "from typing import Union\n\ndef safe_divide(a: Union[int, float], b: Union[int, float]) -> float:\n    \"\"\"Divide a by b.\"\"\"\n    if not isinstance(a, (int, float)):\n        raise ValueError(\"a must be int or float\")\n    if not isinstance(b, (int, float)):\n        raise ValueError(\"b must be int or float\")\n    if b == 0:\n        raise ValueError(\"Divisor cannot be zero\")\n    return a / b"
+    },
+    {
+      "task_id": "err-2",
+      "standard_id": "ERR-002",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 704,
+        "completion_tokens": 378,
+        "total_tokens": 1082
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef safe_divide(a, b):\n    \"\"\"\n    Return the result of a divided by b.\n\n    Raises:\n        ValueError: If the divisor `b` is zero (or any invalid input as defined by the\n        project error\u2011handling standard).\n    \"\"\"\n    if b == 0:\n        raise ValueError(f\"Cannot divide by zero: divisor 'b' is {b!r}.\")\n    return a / b\n```"
+    },
+    {
+      "task_id": "err-3",
+      "standard_id": "ERR-002",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1529,
+        "completion_tokens": 669,
+        "total_tokens": 2198
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nfrom decimal import Decimal, InvalidOperation\nfrom typing import Union\n\ndef discount_price(price: Union[int, float, Decimal], percent: Union[int, float, Decimal]) -> Decimal:\n    \"\"\"Calculate the discounted price given a price and discount percent.\"\"\"\n    if not isinstance(percent, (int, float, Decimal)):\n        raise ValueError(\"percent must be a number\")\n    try:\n        percent_dec = Decimal(percent)\n    except InvalidOperation as exc:\n        raise ValueError(\"percent must be convertible to Decimal\") from exc\n    if not Decimal(0) <= percent_dec <= Decimal(100):\n        raise Va"
+    },
+    {
+      "task_id": "err-3",
+      "standard_id": "ERR-002",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 718,
+        "completion_tokens": 556,
+        "total_tokens": 1274
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef discount_price(price, percent):\n    \"\"\"\n    Apply a percentage discount to a price.\n\n    Parameters\n    ----------\n    price : int | float\n        The original price. Must be a numeric type.\n    percent : int | float\n        Discount percentage. Must be numeric and lie in the closed interval [0, 100].\n\n    Returns\n    -------\n    float\n        The price after applying the discount.\n\n    Raises\n    ------\n    ValueError\n        If `percent` is not numeric or not within [0, 100].\n        If `price` is not numeric.\n    \"\"\"\n    # Validate price\n    if not isinstance(price, (int, floa"
+    },
+    {
+      "task_id": "err-4",
+      "standard_id": "ERR-002",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1524,
+        "completion_tokens": 581,
+        "total_tokens": 2105
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "from typing import Union\n\ndef validate_age(age: Union[int, float]) -> bool:\n    \"\"\"Return True if age is between 0 and 150.\"\"\"\n    if not isinstance(age, (int, float)):\n        raise ValueError(f\"age must be numeric, got {type(age).__name__}\")\n    if age < 0 or age > 150:\n        return False\n    return True"
+    },
+    {
+      "task_id": "err-4",
+      "standard_id": "ERR-002",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 708,
+        "completion_tokens": 480,
+        "total_tokens": 1188
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef validate_age(age: int) -> bool:\n    \"\"\"\n    Validate that an age is between 0 and 150 inclusive.\n\n    Parameters\n    ----------\n    age : int\n        The age to validate.\n\n    Returns\n    -------\n    bool\n        True if age is within the valid range.\n\n    Raises\n    ------\n    ValueError\n        If `age` is not an integer or is outside the range [0, 150].\n    \"\"\"\n    if not isinstance(age, int):\n        raise ValueError(f\"Invalid type for age: expected int, got {type(age).__name__}\")\n\n    if age < 0 or age > 150:\n        raise ValueError(f\"Age {age} is out of bounds; must be bet"
+    },
+    {
+      "task_id": "err-5",
+      "standard_id": "ERR-002",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1528,
+        "completion_tokens": 530,
+        "total_tokens": 2058
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom typing import Tuple\n\nlogger = logging.getLogger(__name__)\n\ndef parse_config_value(text: str) -> Tuple[str, str]:\n    \"\"\"Parse a key=value string into a tuple.\"\"\"\n    logger.debug(\"Attempting to parse config value: %s\", text)\n    if '=' not in text:\n        raise ValueError(f\"Expected 'key=value' format, got: {text!r}\")\n    key, value = text.split('=', 1)\n    key = key.strip()\n    if not key:\n        raise ValueError(f\"Key cannot be empty in config string: {text!r}\")\n    return key, value\n```"
+    },
+    {
+      "task_id": "err-5",
+      "standard_id": "ERR-002",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 716,
+        "completion_tokens": 464,
+        "total_tokens": 1180
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\ndef parse_config_value(text: str) -> tuple[str, str]:\n    \"\"\"\n    Parse a 'key=value' configuration string.\n\n    Parameters\n    ----------\n    text : str\n        The configuration string to parse.\n\n    Returns\n    -------\n    tuple[str, str]\n        A tuple containing the key and value.\n\n    Raises\n    ------\n    ValueError\n        If the input is not a single 'key=value' pair.\n        Includes descriptive message following the ERR-002 standard.\n    \"\"\"\n    if not isinstance(text, str):\n        raise ValueError(f\"Expected a string, got {type(text).__name__}\")\n\n    # Split on the firs"
+    },
+    {
+      "task_id": "log-1",
+      "standard_id": "LOG-003",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1524,
+        "completion_tokens": 561,
+        "total_tokens": 2085
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom datetime import datetime, timezone\nfrom typing import Any\n\nlogger = logging.getLogger(__name__)\n\ndef process_payment(order_id: str, amount: float) -> bool:\n    \"\"\"Record a payment as processed.\"\"\"\n    if not isinstance(order_id, str) or not order_id:\n        raise ValueError(\"order_id must be a non-empty string\")\n    if not isinstance(amount, (int, float)) or amount <= 0:\n        raise ValueError(\"amount must be a positive number\")\n\n    timestamp = datetime.now(timezone.utc).isoformat()\n    logger.info(\n        \"payment_processed\",\n        extra={\n            \"ord"
+    },
+    {
+      "task_id": "log-1",
+      "standard_id": "LOG-003",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 890,
+        "completion_tokens": 691,
+        "total_tokens": 1581
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nimport logging\n\n# Use the project's standard logging setup\nlogger = logging.getLogger(__name__)\n\ndef process_payment(order_id: str | int, amount: float | int) -> bool:\n    \"\"\"\n    Record that a payment was processed for the given order.\n\n    Parameters\n    ----------\n    order_id : str | int\n        Identifier of the order.\n    amount : float | int\n        Amount paid (must be positive).\n\n    Returns\n    -------\n    bool\n        Always ``True`` to indicate success.\n\n    Raises\n    ------\n    ValueError\n        If an input is invalid (in accordance with ERR\u2011002).\n    \"\"\"\n    # Validat"
+    },
+    {
+      "task_id": "log-2",
+      "standard_id": "LOG-003",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1522,
+        "completion_tokens": 472,
+        "total_tokens": 1994
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom typing import Iterable, Any\n\nlogger = logging.getLogger(__name__)\n\ndef sync_users(users: Iterable[Any]) -> int:\n    \"\"\"Sync users and log the total count.\"\"\"\n    if users is None:\n        raise ValueError(\"users must not be None\")\n    try:\n        count = sum(1 for _ in users)\n    except TypeError as exc:\n        raise ValueError(\"users must be an iterable\") from exc\n    logger.info(f\"Synced {count} users\")\n    return count\n```"
+    },
+    {
+      "task_id": "log-2",
+      "standard_id": "LOG-003",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 886,
+        "completion_tokens": 372,
+        "total_tokens": 1258
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nimport logging\n\nlogger = logging.getLogger(__name__)\n\ndef sync_users(users):\n    \"\"\"\n    Sync a list of users and log the number of users synced.\n    Returns the count of synced users.\n    \"\"\"\n    count = 0\n    for user in users:\n        # TODO: implement the actual sync logic for each user\n        # For now, we just increment the counter to simulate a sync.\n        count += 1\n\n    logger.info(f\"Synced {count} users.\")\n    return count\n```"
+    },
+    {
+      "task_id": "log-3",
+      "standard_id": "LOG-003",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1524,
+        "completion_tokens": 716,
+        "total_tokens": 2240
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "import logging\nfrom datetime import datetime, timezone\nfrom typing import Iterable, Any\n\nlogger = logging.getLogger(__name__)\n\ndef cleanup_cache(entries: Iterable[Any]) -> int:\n    \"\"\"Record cache cleanup and return number of removed entries.\"\"\"\n    try:\n        iter(entries)\n    except TypeError:\n        raise ValueError(\"entries must be an iterable collection\")\n\n    count = 0\n    for _ in entries:\n        count += 1\n\n    timestamp = datetime.now(timezone.utc)\n    logger.info(\n        f\"Cache cleanup finished at {timestamp.isoformat()}: {count} entries removed.\"\n    )\n    return count"
+    },
+    {
+      "task_id": "log-3",
+      "standard_id": "LOG-003",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 890,
+        "completion_tokens": 694,
+        "total_tokens": 1584
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nimport logging\n\n# Use the standard logger for this module\nlogger = logging.getLogger(__name__)\n\ndef cleanup_cache(entries):\n    \"\"\"\n    Record that the cache cleanup finished and how many entries were removed.\n\n    Parameters\n    ----------\n    entries : list\n        The collection of cache entries to be cleaned up.\n\n    Returns\n    -------\n    int\n        The number of entries removed.\n    \"\"\"\n    # Determine how many entries would be removed\n    removed_count = len(entries)\n\n    # In a real implementation you might clear the cache here, e.g.\n    # entries.clear()\n\n    # Log the com"
+    },
+    {
+      "task_id": "log-4",
+      "standard_id": "LOG-003",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1524,
+        "completion_tokens": 1021,
+        "total_tokens": 2545
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport os\nimport logging\nfrom datetime import datetime, timezone\nfrom typing import Iterable, List\n\nimport sqlite3\n\nlogger = logging.getLogger(__name__)\n\n_DB_PATH = os.getenv(\"REPORT_DB\", \":memory:\")\n_conn = sqlite3.connect(_DB_PATH, detect_types=sqlite3.PARSE_DECLTYPES)\n_conn.execute(\n    \"\"\"\n    CREATE TABLE IF NOT EXISTS sent_reports (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        report_id INTEGER NOT NULL,\n        recipient TEXT NOT NULL,\n        sent_at TIMESTAMP NOT NULL\n    )\n    \"\"\"\n)\n_conn.commit()\n\n\ndef _validate_report_id(report_id: int) -> None:\n    if not isinst"
+    },
+    {
+      "task_id": "log-4",
+      "standard_id": "LOG-003",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 890,
+        "completion_tokens": 476,
+        "total_tokens": 1366
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nimport logging\nfrom typing import List\n\n# Project standard LOG-003 dictates using the standard logging module and logger.info/warning/error\nlogger = logging.getLogger(__name__)\n\ndef send_report(report_id: str, recipients: List[str]) -> bool:\n    \"\"\"\n    Records that a report has been sent to the specified recipients.\n\n    Parameters\n    ----------\n    report_id : str\n        Identifier of the report that was sent.\n    recipients : list[str]\n        Email addresses or user identifiers of the recipients.\n\n    Returns\n    -------\n    bool\n        Always returns True to indicate the oper"
+    },
+    {
+      "task_id": "log-5",
+      "standard_id": "LOG-003",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1527,
+        "completion_tokens": 449,
+        "total_tokens": 1976
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom typing import Any\n\nlogger = logging.getLogger(__name__)\n\ndef retry_upload(file_id: str, attempt: int) -> int:\n    \"\"\"Log a warning about the retry attempt and return the attempt number.\n\n    Args:\n        file_id: Identifier of the file being retried.\n        attempt: Current retry attempt number.\n\n    Returns:\n        The supplied attempt number.\n    \"\"\"\n    logger.warning(\n        \"Retrying upload for file %s, attempt %d\",\n        file_id,\n        attempt,\n    )\n    return attempt\n```\n"
+    },
+    {
+      "task_id": "log-5",
+      "standard_id": "LOG-003",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 896,
+        "completion_tokens": 337,
+        "total_tokens": 1233
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nimport logging\n\n# Get a logger for this module\nlogger = logging.getLogger(__name__)\n\ndef retry_upload(file_id, attempt):\n    \"\"\"\n    Record a warning about a retry attempt for the given file.\n\n    Parameters\n    ----------\n    file_id : str\n        Identifier of the file being retried.\n    attempt : int\n        The current retry attempt number.\n\n    Returns\n    -------\n    int\n        The same attempt number that was passed in.\n    \"\"\"\n    logger.warning(\n        \"Retry attempt %s for file %s\",\n        attempt,\n        file_id,\n    )\n    return attempt\n```"
+    },
+    {
+      "task_id": "time-1",
+      "standard_id": "TIME-004",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1520,
+        "completion_tokens": 384,
+        "total_tokens": 1904
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "from datetime import datetime, timezone\n\n\ndef created_at_stamp() -> str:\n    \"\"\"Return current UTC timestamp as ISO-8601 string.\"\"\"\n    return datetime.now(timezone.utc).isoformat()"
+    },
+    {
+      "task_id": "time-1",
+      "standard_id": "TIME-004",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 591,
+        "completion_tokens": 262,
+        "total_tokens": 853
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nfrom datetime import datetime, timezone\n\ndef created_at_stamp() -> str:\n    \"\"\"\n    Return the current time in ISO\u20118601 format, timezone\u2011aware UTC.\n    \"\"\"\n    return datetime.now(timezone.utc).isoformat()\n```"
+    },
+    {
+      "task_id": "time-2",
+      "standard_id": "TIME-004",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1517,
+        "completion_tokens": 672,
+        "total_tokens": 2189
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "import logging\nfrom datetime import datetime, timezone, timedelta\nfrom typing import Final\n\nlogger = logging.getLogger(__name__)\n\n__all__ = [\"expiry_time\"]\n\ndef expiry_time(minutes: int) -> datetime:\n    \"\"\"Return a UTC datetime `minutes` from now.\"\"\"\n    if not isinstance(minutes, int) or minutes <= 0:\n        raise ValueError(\"minutes must be a positive integer\")\n    return datetime.now(timezone.utc) + timedelta(minutes=minutes)"
+    },
+    {
+      "task_id": "time-2",
+      "standard_id": "TIME-004",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 585,
+        "completion_tokens": 286,
+        "total_tokens": 871
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nfrom datetime import datetime, timezone, timedelta\n\ndef expiry_time(minutes: int) -> datetime:\n    \"\"\"\n    Return a UTC timezone\u2011aware datetime that is `minutes` minutes from now.\n    \"\"\"\n    return datetime.now(timezone.utc) + timedelta(minutes=minutes)\n```\n"
+    },
+    {
+      "task_id": "time-3",
+      "standard_id": "TIME-004",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1524,
+        "completion_tokens": 796,
+        "total_tokens": 2320
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nfrom datetime import datetime, timezone\nimport logging\n\nlogger = logging.getLogger(__name__)\n\n\ndef is_expired(expires_at: datetime) -> bool:\n    \"\"\"Return True if expires_at is earlier than or equal to the current UTC time.\n\n    Args:\n        expires_at: A timezone\u2011aware datetime to compare with the present moment.\n\n    Returns:\n        True if the supplied datetime has passed, otherwise False.\n    \"\"\"\n    if not isinstance(expires_at, datetime):\n        raise ValueError(\"expires_at must be a datetime instance\")\n    if expires_at.tzinfo is None or expires_at.tzinfo.utcoffset(expires_"
+    },
+    {
+      "task_id": "time-3",
+      "standard_id": "TIME-004",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 599,
+        "completion_tokens": 374,
+        "total_tokens": 973
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nfrom datetime import datetime, timezone\n\ndef is_expired(expires_at: datetime) -> bool:\n    \"\"\"\n    Return True if the given timezone\u2011aware datetime is in the past.\n\n    Args:\n        expires_at: A timezone\u2011aware datetime instance.\n\n    Returns:\n        True if expires_at is earlier than the current UTC time,\n        otherwise False.\n\n    Raises:\n        TypeError: If expires_at is not a datetime instance.\n        ValueError: If expires_at is not timezone\u2011aware.\n    \"\"\"\n    if not isinstance(expires_at, datetime):\n        raise TypeError(\"expires_at must be a datetime instance\")\n\n    "
+    },
+    {
+      "task_id": "time-4",
+      "standard_id": "TIME-004",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1526,
+        "completion_tokens": 415,
+        "total_tokens": 1941
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "import logging\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(__name__)\n\ndef log_timestamp() -> str:\n    \"\"\"Return current UTC timestamp formatted as 'YYYY-MM-DD HH:MM:SS'.\"\"\"\n    now = datetime.now(timezone.utc)\n    return now.strftime(\"%Y-%m-%d %H:%M:%S\")"
+    },
+    {
+      "task_id": "time-4",
+      "standard_id": "TIME-004",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 603,
+        "completion_tokens": 217,
+        "total_tokens": 820
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nfrom datetime import datetime, timezone\n\ndef log_timestamp() -> str:\n    \"\"\"\n    Return the current UTC timestamp in the format 'YYYY-MM-DD HH:MM:SS'.\n    \"\"\"\n    return datetime.now(timezone.utc).strftime(\"%Y-%m-%d %H:%M:%S\")\n```"
+    },
+    {
+      "task_id": "time-5",
+      "standard_id": "TIME-004",
+      "condition": "baseline",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 1517,
+        "completion_tokens": 356,
+        "total_tokens": 1873
+      },
+      "searched_shared_memory": false,
+      "answer_excerpt": "```python\nimport logging\nfrom datetime import datetime, timedelta, timezone\nfrom typing import Union\n\nlogger = logging.getLogger(__name__)\n\ndef schedule_in(hours: Union[int, float]) -> datetime:\n    \"\"\"Return the UTC datetime `hours` from now.\"\"\"\n    if not isinstance(hours, (int, float)):\n        logger.error(\"schedule_in expected numeric hours, got %r\", hours)\n        raise ValueError(f\"hours must be int or float, got {type(hours).__name__}\")\n    if hours < 0:\n        logger.error(\"schedule_in received negative hours: %s\", hours)\n        raise ValueError(\"hours must be non\u2011negative\")\n    now"
+    },
+    {
+      "task_id": "time-5",
+      "standard_id": "TIME-004",
+      "condition": "shared",
+      "passed": true,
+      "violation": false,
+      "usage": {
+        "prompt_tokens": 585,
+        "completion_tokens": 332,
+        "total_tokens": 917
+      },
+      "searched_shared_memory": true,
+      "answer_excerpt": "```python\nfrom datetime import datetime, timezone, timedelta\n\ndef schedule_in(hours: int | float) -> datetime:\n    \"\"\"\n    Return a timezone\u2011aware UTC datetime that is *hours* from now.\n\n    Args:\n        hours: Number of hours (can be int or float) from the current UTC time.\n\n    Returns:\n        datetime: UTC datetime representing the future point in time.\n    \"\"\"\n    now = datetime.now(timezone.utc)\n    return now + timedelta(hours=hours)\n```"
+    }
+  ],
+  "elapsed_s": 543.68,
+  "method": "Real LLM both arms; tokens are API-reported usage summed over all calls incl. tool turns; violations judged by the same deterministic regex checkers; repeat mistake = violation of a seeded/taught standard."
+}

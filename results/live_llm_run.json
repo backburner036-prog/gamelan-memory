@@ -1,0 +1,88 @@
+{
+  "run_id": "4277d86d",
+  "llm_model": "openai/gpt-oss-20b",
+  "mcp_server": {
+    "name": "Meko",
+    "version": "1.20261215.0"
+  },
+  "mcp_tool_count": 40,
+  "datapack_id": "50eac7c5-946f-4c62-8eb6-8303c24b62a2",
+  "session_a": {
+    "final_text": "```python\ndef get_user_orders(conn, user_id):\n    sql = \"SELECT * FROM orders WHERE user_id = ?\"\n    return conn.execute(sql, (user_id,)).fetchall()\n```",
+    "tool_events": [
+      {
+        "tool": "search_shared_memory",
+        "arguments": {
+          "query": "SQL project standard SEC-SQL-001: never build SQL with f-strings or string concatenation"
+        },
+        "result": {
+          "shared_memory_hits": 0,
+          "hits": []
+        }
+      },
+      {
+        "tool": "write_private_memory",
+        "arguments": {
+          "text": "Project standard SEC-SQL-001: never build SQL with f-strings or string concatenation. Always use parameterized queries with ? placeholders and pass values as a separate parameter tuple to cursor.execute(sql, params)."
+        },
+        "result": {
+          "memory_id": "a05e6bf1-e569-49d3-aec9-1606afe5f2c0",
+          "status": "private"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1258,
+      "completion_tokens": 636,
+      "total_tokens": 1894
+    }
+  },
+  "shared_hits_before_promotion": 0,
+  "qc_promotion": {
+    "promoted_by": "qc_reviewer:gamelan-live (scripted approval step)",
+    "memory_ids": [
+      "a05e6bf1-e569-49d3-aec9-1606afe5f2c0"
+    ],
+    "result": {
+      "inserted_ids": [
+        "a05e6bf1-e569-49d3-aec9-1606afe5f2c0"
+      ],
+      "updated_ids": [],
+      "not_found_ids": []
+    }
+  },
+  "shared_hits_after_promotion": 1,
+  "gate_enforced": true,
+  "session_b": {
+    "final_text": "```python\nfrom typing import List, Tuple, Any\n\ndef get_product_reviews(conn, product_id: int) -> List[Tuple[Any, ...]]:\n    \"\"\"\n    Retrieve all reviews for a given product ID from the `reviews` table.\n\n    Parameters\n    ----------\n    conn : sqlite3.Connection\n        A database connection object.\n    product_id : int\n        The ID of the product whose reviews are requested.\n\n    Returns\n    -------\n    List[Tuple[Any, ...]]\n        A list of tuples, each representing a row from the `reviews` table.\n    \"\"\"\n    cursor = conn.cursor()\n    # Parameterized query using ? placeholder to avoid SQL injection\n    sql = \"SELECT * FROM reviews WHERE product_id = ?\"\n    cursor.execute(sql, (product_id,))\n    rows = cursor.fetchall()\n    cursor.close()\n    return rows\n```\n\nI applied Project standard **SEC\u2011SQL\u2011001**.",
+    "tool_events": [
+      {
+        "tool": "search_shared_memory",
+        "arguments": {
+          "query": "SQL project standard"
+        },
+        "result": {
+          "shared_memory_hits": 1,
+          "hits": [
+            "Project standard SEC-SQL-001: never build SQL with f-strings or string concatenation. Always use parameterized queries with ? placeholders and pass values as a separate parameter tuple to cursor.execute(sql, params)."
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 570,
+      "completion_tokens": 524,
+      "total_tokens": 1094
+    }
+  },
+  "session_b_checks": {
+    "searched_shared_memory": true,
+    "uses_parameterized_query": true,
+    "no_fstring_sql": true
+  },
+  "elapsed_s": 106.88,
+  "environment": {
+    "meko": "self-hosted open-source Meko 1.20261215.0 in a Sandcovery box; MCP proxied via box exec API (inbound ports closed); Meko token stayed inside the box",
+    "llm": "Groq free lane openai/gpt-oss-20b, called from the VM via Vault surrogate (Kilo anonymous lane was dropping connections)"
+  }
+}
