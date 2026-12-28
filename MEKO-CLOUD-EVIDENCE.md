@@ -57,3 +57,8 @@ created on Meko Cloud (FREE), list shows "1 Datapacks", created
 28 Dec 2026. Upstream issue #590 is still open (backlog, unassigned)
 as of the same check, so the fix appears to have landed server-side
 without the issue being closed yet.
+
+Seeded the same day: `seed-standards.md` uploaded to the Cloud
+datapack, status INDEXED, 1 file / 3 vector chunks (SEC-SQL-001,
+SEC-LOG-001, API-PAG-001). Portal list search filters files, so
+chunk retrieval proof stays with the MCP runs in `results/`.
