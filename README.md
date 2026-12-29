@@ -1,5 +1,7 @@
 # Gamelan Memory
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **One Governed Shared Memory for Every Coding Agent**  
 Built for **ContextCon** (HackerEarth x YugabyteDB / Meko) — Theme 1: *One Memory, Every Coding Agent*.
 
