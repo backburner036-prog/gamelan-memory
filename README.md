@@ -4,6 +4,9 @@
 
 Built by AKAS — Aksara Labs (https://aksaralabs.xyz).
 
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
+
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org) [![CI](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -96,7 +99,7 @@ meko start && meko status
 
 # 2. Point Gamelan Memory at your local Meko instance (token stays in env, never committed)
 export MEKO_URL="http://127.0.0.1:7777"
-export MEKO_API_KEY="$(meko token)"
+export MEKO_API_KEY="<your-meko-api-key>"
 
 # 3. Run the exact same multi-agent demo against live Meko
 python3 -m gamelan_memory demo --backend meko --output results/demo_run_meko.json
@@ -181,7 +184,7 @@ with tool calling:
 
 ```bash
 export MEKO_URL="http://127.0.0.1:7777"        # your self-hosted Meko
-export MEKO_API_KEY="..."                       # from: meko token
+export MEKO_API_KEY="<your-meko-api-key>"                       # from: meko token
 export LLM_BASE_URL="https://api.groq.com/openai/v1"
 export LLM_API_KEY="..."                       # your free-lane key
 export LLM_MODEL="openai/gpt-oss-20b"
