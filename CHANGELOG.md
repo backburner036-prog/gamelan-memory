@@ -10,6 +10,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `AGENTS.md` (instructions for AI agents and bots, including the
   promotion-gate rule), `FAQ.md`, and this changelog; README now links
   all three under Docs.
+- Security docs fix: the README example now uses a
+  `<your-meko-api-key>` placeholder; tokens belong in environment
+  variables only, never committed.
 
 ## [1.0.0] — 2026-12-30
 
