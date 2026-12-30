@@ -278,3 +278,5 @@ python3 -m unittest discover -s tests -v
 - **Live benchmark** (`results/live_benchmark.json`): 20 tasks x 2 arms, same real LLM. Baseline (full handbook in prompt) 41,858 tokens vs shared-memory (lean prompt + Meko MCP retrieval) 21,840 tokens — **47.8% fewer tokens**, 0/20 standard violations in both arms. Same quality, half the tokens; retrieval cost stays flat as the handbook grows.
 - **Named coding client** (`results/named_client_run.md`): Gemini CLI 0.74.1 connected to Meko over remote HTTP MCP, called `knowledgebase_search` in a fresh headless session, retrieved standard SEC-SQL-001, and applied it. The same MCP config works for Claude Code / Cursor / OpenCode.
 - **Honest limits**: the older 20-task deterministic benchmark uses scripted agents and a token estimator (labelled as such); the QC approval click is scripted by design (it is the human step). Meko Cloud datapack creation was blocked by an upstream bug during the hackathon (yugabyte/meko#590, still open 24 Dec 2026), so all live evidence runs against self-hosted open-source Meko; the adapter also supports Meko Cloud via env vars.
+
+**Docs:** [Troubleshooting](docs/TROUBLESHOOTING.md)
