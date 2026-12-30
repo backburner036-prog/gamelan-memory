@@ -1,6 +1,11 @@
 # Gamelan Memory
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Banner](docs/banner.webp)
+
+Built by AKAS — Aksara Labs (https://aksaralabs.xyz).
+
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org) [![CI](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **One Governed Shared Memory for Every Coding Agent**  
 Built for **ContextCon** (HackerEarth x YugabyteDB / Meko) — Theme 1: *One Memory, Every Coding Agent*.
