@@ -32,3 +32,9 @@ never committed. Live LLM sessions via Meko MCP were verified
 
 **What licence?**
 MIT.
+
+**The README shows `<your-meko-api-key>` — where does my key go?**
+That placeholder replaced an example value. Put your own Meko token in
+the environment variable named in the README, never in a committed file.
+If you ever committed a real token anywhere, rotate it: git history keeps
+old versions even after the file is fixed.
