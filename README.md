@@ -8,7 +8,7 @@ Built by AKAS — Aksara Labs (https://aksaralabs.xyz).
 
 
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org) [![CI](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![codecov](https://codecov.io/gh/backburner036-prog/gamelan-memory/graph/badge.svg)](https://codecov.io/gh/backburner036-prog/gamelan-memory)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org) [![CI](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/backburner036-prog/gamelan-memory/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![codecov](https://codecov.io/gh/backburner036-prog/gamelan-memory/graph/badge.svg)](https://codecov.io/gh/backburner036-prog/gamelan-memory) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=aksara-labs_gamelan-memory&metric=alert_status&branch=main)](https://sonarcloud.io/summary/new_code?id=aksara-labs_gamelan-memory&branch=main)
 
 **One Governed Shared Memory for Every Coding Agent**  
 Built for **ContextCon** (HackerEarth x YugabyteDB / Meko) — Theme 1: *One Memory, Every Coding Agent*.
