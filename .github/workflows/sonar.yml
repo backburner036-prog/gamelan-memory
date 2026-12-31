@@ -15,7 +15,15 @@ jobs:
         with:
           fetch-depth: 0
       - name: SonarQube Cloud scan
-        if: env.SONAR_TOKEN != ''
+        if: env.SONAR_TOKEN != '' && github.event_name == 'pull_request'
         uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      - name: SonarQube Cloud scan (main branch)
+        if: env.SONAR_TOKEN != '' && github.event_name == 'push'
+        uses: SonarSource/sonarqube-scan-action@v6
+        with:
+          args: >
+            -Dsonar.branch.name=master
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
