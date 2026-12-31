@@ -15,12 +15,12 @@ from __future__ import annotations
 
 import html
 import json
-import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from .adapter import MemoryBackend
+from .paths import resolve_safe_path
 
 
 def _esc(val: Any) -> str:
@@ -630,10 +630,11 @@ def export_dashboard_snapshot(
     benchmark_data: dict[str, Any] | None = None,
 ) -> str:
     """Write a standalone offline HTML snapshot of the dashboard."""
-    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    safe_output_path = resolve_safe_path(output_path)
+    safe_output_path.parent.mkdir(parents=True, exist_ok=True)
     doc = render_dashboard_html(
         backend, datapack_id, benchmark_data=benchmark_data, interactive=False
     )
-    with open(output_path, "w", encoding="utf-8") as fh:
+    with open(safe_output_path, "w", encoding="utf-8") as fh:
         fh.write(doc)
-    return output_path
+    return str(safe_output_path)

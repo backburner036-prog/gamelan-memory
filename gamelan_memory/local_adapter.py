@@ -8,8 +8,10 @@ import re
 import sqlite3
 import uuid
 from typing import Any
+from urllib.parse import quote
 
 from .adapter import MemoryBackend
+from .paths import resolve_safe_path
 from .models import (
     Artifact,
     ConversationTurn,
@@ -79,8 +81,26 @@ class LocalSQLiteAdapter(MemoryBackend):
     backend_name = "local-sqlite"
 
     def __init__(self, db_path: str = ":memory:") -> None:
-        self.db_path = db_path
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
+        if db_path == ":memory:":
+            self.db_path = db_path
+            self._conn = sqlite3.connect(":memory:", check_same_thread=False)
+        else:
+            # A caller-supplied path must never be interpreted as a SQLite
+            # URI (e.g. "file:/etc/passwd?mode=ro" or "?cache=shared"
+            # parameters): reject URI syntax, confine the path to the
+            # working/temp directory, then percent-encode it into a URI
+            # we construct ourselves so '?', '#', and spaces in a real
+            # filename stay literal filename characters.
+            if db_path.strip().lower().startswith("file:"):
+                raise ValueError(
+                    "SQLite URI database paths are not accepted; "
+                    f"pass a plain file path instead: {db_path!r}"
+                )
+            safe_db_path = resolve_safe_path(db_path)
+            safe_db_path.parent.mkdir(parents=True, exist_ok=True)
+            self.db_path = str(safe_db_path)
+            uri = f"file:{quote(str(safe_db_path), safe='/:')}?mode=rwc"
+            self._conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._init_schema()
 
@@ -339,19 +359,23 @@ class LocalSQLiteAdapter(MemoryBackend):
         return mem
 
     def _row_to_memory(self, r: sqlite3.Row) -> MemoryItem:
+        # sqlite3.Row is tuple-like; convert to a dict first so fields are
+        # addressed by column name (robust to column reordering) instead of
+        # relying on Row's string-key indexing.
+        row = dict(r)
         return MemoryItem(
-            memory_id=r["memory_id"],
-            datapack_id=r["datapack_id"],
-            agent_id=r["agent_id"],
-            title=r["title"],
-            content=r["content"],
-            status=r["status"],
-            tags=json.loads(r["tags_json"]),
-            metadata=json.loads(r["metadata_json"]),
-            created_at=r["created_at"],
-            promoted_at=r["promoted_at"],
-            promoted_by=r["promoted_by"],
-            promotion_reason=r["promotion_reason"],
+            memory_id=row["memory_id"],
+            datapack_id=row["datapack_id"],
+            agent_id=row["agent_id"],
+            title=row["title"],
+            content=row["content"],
+            status=row["status"],
+            tags=json.loads(row["tags_json"]),
+            metadata=json.loads(row["metadata_json"]),
+            created_at=row["created_at"],
+            promoted_at=row["promoted_at"],
+            promoted_by=row["promoted_by"],
+            promotion_reason=row["promotion_reason"],
         )
 
     def list_memories(
