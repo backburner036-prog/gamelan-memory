@@ -21,12 +21,12 @@ from __future__ import annotations
 
 import csv
 import json
-import os
 import time
 from typing import Any
 
 from .agents import CoderAgent, CodingTask, CoordinatorAgent, QCAgent
 from .local_adapter import LocalSQLiteAdapter
+from .paths import resolve_safe_path
 
 AGENT_TOOLS = [
     "claude_code:gamelan-api",
@@ -320,12 +320,13 @@ def run_benchmark(
         "rows": baseline["tasks"] + shared["tasks"],
     }
 
-    os.makedirs(output_dir, exist_ok=True)
-    json_path = os.path.join(output_dir, "benchmark_results.json")
+    safe_output_dir = resolve_safe_path(output_dir)
+    safe_output_dir.mkdir(parents=True, exist_ok=True)
+    json_path = safe_output_dir / "benchmark_results.json"
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, indent=2)
 
-    csv_path = os.path.join(output_dir, "benchmark_results.csv")
+    csv_path = safe_output_dir / "benchmark_results.csv"
     fieldnames = list(report["rows"][0].keys())
     with open(csv_path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)

@@ -4,18 +4,19 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 
 from .adapter import create_backend
 from .benchmark import run_benchmark
 from .dashboard import create_dashboard_server, export_dashboard_snapshot
 from .demo import run_demo
+from .paths import resolve_safe_path
 
 
 def _load_benchmark(path: str) -> dict:
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as fh:
+    safe_path = resolve_safe_path(path)
+    if safe_path.exists():
+        with open(safe_path, "r", encoding="utf-8") as fh:
             return json.load(fh)
     return {}
 
@@ -48,9 +49,28 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
+    # Validate every CLI-supplied path up front so a faulty argument fails
+    # with a clean error before anything is read, written, or deleted.
+    cli_paths: list[str] = []
     if args.command == "demo":
-        if args.backend == "local" and os.path.exists(args.db):
-            os.remove(args.db)
+        cli_paths = [args.output] + ([args.db] if args.backend == "local" else [])
+    elif args.command == "benchmark":
+        cli_paths = [args.output_dir]
+    elif args.command == "replay":
+        cli_paths = [args.db]
+    elif args.command == "ui":
+        cli_paths = [args.db, args.benchmark_json] + ([args.export_html] if args.export_html else [])
+    try:
+        for cli_path in cli_paths:
+            resolve_safe_path(cli_path)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    if args.command == "demo":
+        if args.backend == "local":
+            safe_db_path = resolve_safe_path(args.db)
+            if safe_db_path.exists():
+                safe_db_path.unlink()
         backend = create_backend(args.backend, db_path=args.db)
         res = run_demo(
             backend,
@@ -97,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "ui":
-        if not os.path.exists(args.db):
+        if not resolve_safe_path(args.db).exists():
             backend = create_backend("local", db_path=args.db)
             run_demo(backend, output_json_path="results/demo_run_local.json")
         else:

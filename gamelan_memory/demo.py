@@ -16,12 +16,12 @@ Demonstrates:
 from __future__ import annotations
 
 import json
-import os
 import time
 from typing import Any
 
 from .adapter import MemoryBackend, create_backend
 from .agents import CoderAgent, CodingTask, CoordinatorAgent, QCAgent
+from .paths import resolve_safe_path
 
 TASK_SQL_INVOICE = CodingTask(
     task_id="task_sql_invoice",
@@ -213,8 +213,9 @@ def run_demo(
     }
 
     if output_json_path:
-        os.makedirs(os.path.dirname(output_json_path) or ".", exist_ok=True)
-        with open(output_json_path, "w", encoding="utf-8") as fh:
+        safe_output_path = resolve_safe_path(output_json_path)
+        safe_output_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(safe_output_path, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)
 
     return summary
