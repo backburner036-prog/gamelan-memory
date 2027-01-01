@@ -163,7 +163,7 @@ class MekoAdapter(MemoryBackend):
 
     def list_datapacks(self) -> list[Datapack]:
         res = self._rest("GET", "/datapacks?limit=100")
-        data = res.get("data", res)
+        data = res.get("data", res) if isinstance(res, dict) else res
         items = data.get("items", data) if isinstance(data, dict) else data
         return [
             Datapack(
