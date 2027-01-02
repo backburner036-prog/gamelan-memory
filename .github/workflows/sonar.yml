@@ -24,12 +24,12 @@ jobs:
           coverage xml
       - name: SonarQube Cloud scan
         if: env.SONAR_TOKEN != '' && github.event_name == 'pull_request'
-        uses: SonarSource/sonarqube-scan-action@v6
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - name: SonarQube Cloud scan (main branch)
         if: env.SONAR_TOKEN != '' && github.event_name == 'push'
-        uses: SonarSource/sonarqube-scan-action@v6
+        uses: SonarSource/sonarqube-scan-action@v9
         with:
           args: >
             -Dsonar.branch.name=master
